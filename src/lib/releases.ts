@@ -2,6 +2,9 @@ import "server-only";
 import { db } from "@/lib/db";
 import { getSetting, setSetting, SETTING_KEYS } from "@/lib/settings";
 import appPackage from "../../package.json";
+import { compareVersions } from "@/lib/versions";
+
+export { compareVersions };
 
 /**
  * Release history and update checking, read from the GitHub Releases API.
@@ -49,34 +52,6 @@ export interface ReleaseState {
   autoCheck: boolean;
   /** Set when the last attempt failed; the cache is still shown. */
   error: string | null;
-}
-
-/**
- * Compare two dotted version strings.
- * Returns > 0 when `a` is newer. Pre-release suffixes sort before the
- * release they lead to, so 1.2.0-rc.1 is older than 1.2.0.
- */
-export function compareVersions(a: string, b: string): number {
-  const split = (v: string) => {
-    const [core, pre] = v.replace(/^v/, "").split("-", 2);
-    return {
-      parts: core.split(".").map((n) => Number.parseInt(n, 10) || 0),
-      pre: pre ?? null,
-    };
-  };
-  const left = split(a);
-  const right = split(b);
-
-  const length = Math.max(left.parts.length, right.parts.length);
-  for (let i = 0; i < length; i += 1) {
-    const diff = (left.parts[i] ?? 0) - (right.parts[i] ?? 0);
-    if (diff !== 0) return diff;
-  }
-
-  if (left.pre && !right.pre) return -1;
-  if (!left.pre && right.pre) return 1;
-  if (left.pre && right.pre) return left.pre.localeCompare(right.pre);
-  return 0;
 }
 
 interface RawRelease {

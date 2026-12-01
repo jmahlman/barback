@@ -1,7 +1,10 @@
 # Cutting a release.
 #
-#   npm version minor          # bumps package.json and makes a v* tag
+#   npm version "$(npm run -s version:next)"   # today's version, e.g. 2026.1201.0;
+#                                               # bumps package.json, makes a v* tag
 #   git push --follow-tags
+#
+# Versions are dates, YYYY.MDD.N; see src/lib/versions.ts for why that shape.
 #
 # That tag is the whole trigger. Each architecture is built on a runner of
 # its own architecture, then the two are stitched into one multi-arch image
@@ -155,9 +158,10 @@ jobs:
         with:
           images: ${{ env.IMAGE }}
           tags: |
+            # Just the full version and latest. With date versions, the
+            # major and major.minor tags would mean "the latest release this
+            # year" and "this day", which nobody wants to pin to.
             type=semver,pattern={{version}},value=${{ steps.version.outputs.tag }}
-            type=semver,pattern={{major}}.{{minor}},value=${{ steps.version.outputs.tag }}
-            type=semver,pattern={{major}},value=${{ steps.version.outputs.tag }}
             type=raw,value=latest,enable=${{ !contains(steps.version.outputs.tag, '-') }}
 
       - name: Stitch the architectures into one image

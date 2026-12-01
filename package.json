@@ -28,7 +28,8 @@
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
     "seed": "tsx prisma/seed.ts",
-    "licenses": "node scripts/generate-licenses.mjs"
+    "licenses": "node scripts/generate-licenses.mjs",
+    "version:next": "tsx scripts/next-version.ts"
   },
   "dependencies": {
     "@better-auth/passkey": "1.7.18",
