@@ -13,6 +13,12 @@ notes, breaking changes, and decisions worth explaining.
 
 Nothing yet.
 
+## 2026.1201.0-rc.2
+
+- The offline strip and the top of the page are no longer blurred on
+  iPhone. Remove Barback from your home screen and add it again to see it.
+- Moving between pages offline no longer bounces back to the last page.
+
 ## 2026.1201.0-rc.1
 
 - Install Barback as an app from Settings → Account. Needs HTTPS.
