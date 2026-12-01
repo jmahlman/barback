@@ -88,18 +88,6 @@ function setCardSeen(seen: boolean): void {
 }
 
 /**
- * Room below the notch that iOS blurs in an installed web app.
- *
- * With the translucent status bar ("black-translucent", which lets the page
- * run edge to edge), iOS draws a soft blur over the top of the page, reaching
- * about 40 points below the safe-area inset. The page header is tall enough
- * that its title sits below it; a slim strip is not, and its text came out
- * smeared. Only the strip's background extends into the band. Measured on an
- * iPhone simulator; zero where the inset is zero, so desktops are unaffected.
- */
-const IOS_STATUS_BLUR = "min(40px, env(safe-area-inset-top))";
-
-/**
  * While Barback is running offline (the device has no connection, or the
  * server could not be reached and this page is the copy saved last time):
  * first a card explaining what still works, once, then a slim strip across
@@ -155,6 +143,36 @@ export function OfflineNotice() {
     };
   }, []);
 
+  // While running offline, a tapped link loads its page directly instead of
+  // going through Next's in-app navigation. That shows the page from memory,
+  // asks the server for fresh data, and when the request fails it undoes the
+  // switch and reloads, so the screen bounced: Recipes, back to Inventory,
+  // then Recipes again. A plain page load goes straight to the saved copy.
+  useEffect(() => {
+    if (!shown) return;
+    const onClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = (event.target as Element | null)?.closest?.("a[href]");
+      if (!(link instanceof HTMLAnchorElement)) return;
+      if (link.target && link.target !== "_self") return;
+      if (link.hasAttribute("download")) return;
+      const url = new URL(link.href, window.location.href);
+      if (url.origin !== window.location.origin) return;
+      // Same page, different section: let the browser just scroll.
+      if (url.pathname === window.location.pathname && url.search === window.location.search) {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      window.location.assign(url.href);
+    };
+    // Capture on window runs before React's own listeners, so Next never
+    // starts its navigation.
+    window.addEventListener("click", onClick, true);
+    return () => window.removeEventListener("click", onClick, true);
+  }, [shown]);
+
   // The card, once per offline spell, then the strip.
   useEffect(() => {
     if (!shown || cardSeen()) return;
@@ -194,7 +212,7 @@ export function OfflineNotice() {
       role="status"
       className="fixed inset-x-0 top-0 z-50 flex items-center justify-center gap-3 border-b
         border-bar-800 bg-bar-900 px-4 pb-1.5 text-xs text-bar-300"
-      style={{ paddingTop: `calc(0.375rem + env(safe-area-inset-top) + ${IOS_STATUS_BLUR})` }}
+      style={{ paddingTop: "calc(0.375rem + env(safe-area-inset-top))" }}
     >
       <span>
         <span className="font-medium text-brass-300">Running offline</span>

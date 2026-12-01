@@ -28,7 +28,12 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: "Barback",
-    statusBarStyle: "black-translucent",
+    // Not "black-translucent": with it, iOS blurs whatever sits just under
+    // the status bar, which smeared the offline strip and the top of the
+    // header (seen on an iPhone 15). iOS reads this only when the app is
+    // added to the home screen, so an existing install keeps the old look
+    // until it is removed and added again.
+    statusBarStyle: "black",
     startupImage: LAUNCH_SCREENS.map(([width, height, ratio]) => ({
       url: `/icons/launch/launch-${width}x${height}@${ratio}x.png`,
       media: `(device-width: ${width}px) and (device-height: ${height}px) and (-webkit-device-pixel-ratio: ${ratio}) and (orientation: portrait)`,
