@@ -13,6 +13,13 @@ notes, breaking changes, and decisions worth explaining.
 
 Nothing yet.
 
+## 2026.1201.0-rc.1
+
+- Install Barback as an app from Settings → Account. Needs HTTPS.
+- Your recipe book and inventory work offline.
+- A notice offers Reload when the server is updated.
+- Versions are now dates, like 2026.1201.0.
+
 ## 0.4.2
 
 - In proxy mode, opening Barback directly no longer logs a "proxy request

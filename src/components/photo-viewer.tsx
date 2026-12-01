@@ -146,7 +146,7 @@ export function PhotoViewer({
           type="button"
           onClick={() => setOpen(false)}
           aria-label="Close"
-          className="btn-ghost absolute right-3 top-3 size-11 bg-black/50 p-0 text-bar-200"
+          className="btn-ghost absolute right-[max(0.75rem,env(safe-area-inset-right))] top-[max(0.75rem,env(safe-area-inset-top))] size-11 bg-black/50 p-0 text-bar-200"
           style={{ top: "max(0.75rem, env(safe-area-inset-top))" }}
         >
           <XIcon className="size-6" />

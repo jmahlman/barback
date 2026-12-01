@@ -43,6 +43,7 @@ you can make tonight. Self-hosted, one container, no account anywhere else.
 ## Contents
 
 - [What it does](#what-it-does)
+- [Install it as an app](#install-it-as-an-app)
 - [API lookups only happen when you ask](#api-lookups-only-happen-when-you-ask)
 - [Choosing a provider](#choosing-a-provider)
 - [Settings](#settings)
@@ -121,6 +122,39 @@ keys, without touching a config file or redeploying.
 **People** — The owner can add accounts, set or replace passwords, sign
 someone out everywhere, suspend an account, and delete one along with its
 data.
+
+## Install it as an app
+
+Barback can be installed like an app: its own window with no browser
+controls, an icon on your home screen or dock, and shortcuts to Inventory,
+Recipes and Discover from a long-press (Android) or right-click (desktop).
+**Settings → Account → Install as an app** offers one-tap install in Chrome and
+Edge, and shows the steps for Safari on iPhone and iPad (Share, then Add to
+Home Screen; on newer iOS, Share is in the ⋯ menu by the address bar). Installing
+needs your HTTPS address.
+
+On phones it runs edge to edge, clear of the notch and the home indicator.
+When the server is updated, a notice offers **Reload**.
+
+**Offline**, your recipe book and inventory still open and can be searched,
+as they were the last time you were online. Discover, barcode lookup,
+Settings and saving changes need a connection, and say so. A card explains
+this once when the connection drops, then a slim **Running offline** strip
+stays at the top until it is back.
+
+The saved copy is only ever a fallback: while the server can be reached you
+always get the live page. Behind a reverse proxy, Barback being down looks
+like "502 Bad Gateway" rather than no connection, so that counts as offline
+too.
+
+The copies are kept in your browser and made only from your own signed-in
+pages. They are deleted when you sign out, and when one of those pages sends
+you to sign in, which is how an expired session shows up. With SSO, that
+means an expired Authelia (or similar) session clears them on your next
+visit. While truly offline, though, nothing can check who you are, so anyone
+holding the device can read the saved copies; the device's own lock is what
+protects them. Set `BARBACK_OFFLINE=false` to turn this off: on their next
+visit, browsers delete the copies and stop keeping them.
 
 ## API lookups only happen when you ask
 
@@ -334,6 +368,7 @@ overrides it.
 | `UPCITEMDB_API_KEY` | — | Optional. Blank uses UPCitemdb's free tier |
 | `DATABASE_URL` | `file:/data/barback.db` | SQLite location |
 | `UPLOAD_DIR` | `/data/uploads` | Where photos are written |
+| `BARBACK_OFFLINE` | `true` | `false` stops browsers keeping offline copies, and deletes the ones they have |
 
 ## Authentication
 
@@ -735,10 +770,17 @@ address and hit the limit.
 
 ### Cutting a release
 
-Releases are automated. Tagging is the only manual step:
+Versions are dates: `YYYY.MDD.N`, the year, then the month and day, then a
+counter for that day. 1 December 2026's first release is `2026.1201.0`, and a
+second that day is `2026.1201.1`. Before 9 October the month has no leading
+zero (5 January is `2027.105.0`), because versions must be valid semver; they
+still sort in date order.
+
+Releases are automated. Add the release's notes under its version in
+`CHANGELOG.md`, then tag; the tag is the only other manual step:
 
 ```bash
-npm version minor
+npm version "$(npm run -s version:next)"
 ```
 
 ```bash
@@ -750,13 +792,14 @@ The tag triggers `.github/workflows/release.yml`, which:
 1. refuses to continue if the tag and `package.json` disagree, so the version
    the app reports always matches the image;
 2. builds the image for `linux/amd64` and `linux/arm64`;
-3. pushes it to `ghcr.io/jmahlman/barback`, tagged with the full version,
-   `major.minor`, `major`, and `latest` for non-prereleases;
-4. writes release notes from the commits since the previous tag and publishes
-   the GitHub Release — which is exactly what the app then shows.
+3. pushes it to `ghcr.io/jmahlman/barback`, tagged with the full version and
+   `latest` for non-prereleases;
+4. publishes the GitHub Release, with that version's `CHANGELOG.md` section
+   first and the commits since the previous tag below it — which is exactly
+   what the app then shows.
 
-A tag containing a hyphen (`v0.5.0-rc.1`) is published as a pre-release and
-does not move `latest`.
+A tag containing a hyphen (`v2026.1215.0-rc.1`) is published as a pre-release
+and does not move `latest`.
 
 `.github/workflows/ci.yml` typechecks, builds and builds the Docker image on
 every push and pull request, so a tag is only ever cut from something that

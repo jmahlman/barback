@@ -1,6 +1,16 @@
 import type { NextConfig } from "next";
 
+/**
+ * Identifies this build. Baked into both the server and the page when the
+ * app is compiled, so an open page can ask the server whether it is still
+ * running the build the page came from, and offer a reload when it is not.
+ */
+const BUILD_ID = process.env.BARBACK_BUILD_ID?.trim() || new Date().toISOString();
+
 const nextConfig: NextConfig = {
+  env: {
+    BARBACK_BUILD_ID: BUILD_ID,
+  },
   // Emits a minimal self-contained server bundle for the Docker image.
   output: "standalone",
   outputFileTracingIncludes: {

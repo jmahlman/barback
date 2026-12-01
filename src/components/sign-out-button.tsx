@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { signOut } from "@/lib/auth-client";
 import { LogoutIcon } from "@/components/icons";
+import { forgetOfflineCopies } from "@/components/offline";
 
 /**
  * Only rendered in local mode. Behind a proxy the session belongs to the
@@ -19,6 +20,8 @@ export function SignOutButton({ compact = false }: { compact?: boolean }) {
       disabled={busy}
       onClick={async () => {
         setBusy(true);
+        // Before anything else, so a shared device keeps none of it.
+        await forgetOfflineCopies();
         await signOut();
         router.replace("/sign-in");
         router.refresh();

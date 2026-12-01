@@ -252,8 +252,8 @@ export function InventoryList({ items }: { items: InventoryItemView[] }) {
         type="button"
         onClick={() => openAddSheet(null, null)}
         aria-label="Add to inventory"
-        className="btn-primary fixed bottom-20 right-4 z-30 size-14 rounded-full shadow-lg
-          shadow-black/40 md:bottom-6 md:right-6"
+        className="btn-primary fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-30
+          size-14 rounded-full shadow-lg shadow-black/40 md:bottom-6 md:right-6"
       >
         <PlusIcon className="size-7" />
       </button>

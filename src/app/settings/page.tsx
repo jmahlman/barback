@@ -20,7 +20,8 @@ import {
   maskSecret,
   SETTING_KEYS,
 } from "@/lib/settings";
-import { passkeyDomain, signupsAllowed } from "@/lib/auth";
+import { baseUrl, passkeyDomain, signupsAllowed } from "@/lib/auth";
+import { InstallAppCard } from "@/components/install-app";
 import { PasskeySettings, type PasskeyView } from "@/components/passkey-settings";
 import { db } from "@/lib/db";
 import { hasPasswordSession, requireUser } from "@/lib/session";
@@ -155,6 +156,9 @@ export default async function SettingsPage() {
             <p className="text-sm text-bar-400">{user.email}</p>
             {canSignOut ? <SignOutButton /> : null}
             {accountPasskeys}
+          <div className="pt-2">
+            <InstallAppCard publicUrl={baseUrl()} />
+          </div>
           </section>
           <div className="border-t border-bar-800 pt-6">
             <MatchingSettings initial={matching} canEdit={false} />
@@ -238,6 +242,9 @@ export default async function SettingsPage() {
           <p className="text-sm text-bar-400">{user.email} · instance owner</p>
           {canSignOut ? <SignOutButton /> : null}
           {accountPasskeys}
+          <div className="pt-2">
+            <InstallAppCard publicUrl={baseUrl()} />
+          </div>
         </section>
 
         <div className="border-t border-bar-800 pt-6">

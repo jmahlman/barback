@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { SaveForOffline } from "@/components/offline";
+import { offlinePages } from "@/lib/offline";
 import { AppShell, PageBody, PageHeader } from "@/components/app-shell";
 import { RecipeCard } from "@/components/recipe-card";
 import { SignOutButton } from "@/components/sign-out-button";
@@ -39,6 +41,8 @@ export default async function HomePage() {
 
   return (
     <AppShell user={user}>
+      {/* Saves the recipe book and inventory for reading offline. */}
+      <SaveForOffline urls={await offlinePages(user.id)} />
       <PageHeader
         title={`Evening, ${firstName}`}
         subtitle={

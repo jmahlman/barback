@@ -55,8 +55,12 @@
   body {
     background-color: var(--color-bar-950);
     color: var(--color-bar-200);
-    /* Respect the iOS home indicator / notch. */
+    /* Respect the iOS home indicator / notch. The page is drawn edge to edge
+       (viewport-fit=cover), so these are what keep content out from under
+       them; the sides matter when a phone is turned sideways. */
     padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
     overscroll-behavior-y: none;
   }
 

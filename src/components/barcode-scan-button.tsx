@@ -53,9 +53,26 @@ export function BarcodeScanButton({
   };
 
   const onDetect = (code: string) => {
+    // Reading the barcode works offline; looking it up does not. Keep the
+    // code and say why the rest is blank, as for any failed lookup.
+    const offlineNote =
+      "You're offline, so this barcode was not looked up. It is filled in; add the name yourself.";
+    if (!navigator.onLine) {
+      close();
+      onPrefill({ upc: code }, offlineNote);
+      return;
+    }
     setBusy(true);
     startTransition(async () => {
-      const result = await lookupBarcode(code);
+      let result: Awaited<ReturnType<typeof lookupBarcode>>;
+      try {
+        result = await lookupBarcode(code);
+      } catch {
+        // The connection dropped mid-lookup.
+        close();
+        onPrefill({ upc: code }, offlineNote);
+        return;
+      }
       setBusy(false);
 
       // A bottle already on the shelf, or anything that needs explaining,

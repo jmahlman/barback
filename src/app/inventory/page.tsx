@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { SaveForOffline } from "@/components/offline";
+import { offlinePages } from "@/lib/offline";
 import { AppShell, PageBody, PageHeader } from "@/components/app-shell";
 import { InventoryList } from "@/components/inventory-list";
 import { db } from "@/lib/db";
@@ -28,6 +30,8 @@ export default async function InventoryPage() {
 
   return (
     <AppShell user={user}>
+      {/* Saves the recipe book and inventory for reading offline. */}
+      <SaveForOffline urls={await offlinePages(user.id)} />
       <PageHeader title="Inventory" subtitle="Everything behind your bar." />
       <PageBody>
         <InventoryList items={items} />

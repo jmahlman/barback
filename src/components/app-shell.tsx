@@ -24,9 +24,16 @@ export async function AppShell({ user, children }: AppShellProps) {
   const updateTag = owner ? await pendingUpdateTag() : null;
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl md:gap-8 md:px-6">
+    // Room for the offline strip, which is fixed to the top of the screen.
+    <div
+      className="mx-auto flex w-full max-w-6xl md:gap-8 md:px-6"
+      style={{ paddingTop: "var(--offline-strip, 0px)" }}
+    >
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col justify-between py-6 md:flex">
+      <aside
+        className="sticky hidden h-dvh w-56 shrink-0 flex-col justify-between py-6 md:flex"
+        style={{ top: "var(--offline-strip, 0px)" }}
+      >
         <div>
           <Link href="/" className="mb-8 flex items-center gap-2 px-3">
             <span className="font-logo text-3xl text-brass-300">Barback</span>
@@ -99,8 +106,16 @@ export function PageHeader({
   return (
     <header
       className="sticky top-0 z-30 -mx-0 mb-4 flex items-start justify-between gap-3
-        border-b border-bar-800 bg-bar-950/90 px-4 py-4 backdrop-blur-sm md:static
-        md:border-0 md:bg-transparent md:px-0 md:backdrop-blur-none"
+        border-b border-bar-800 bg-bar-950 px-4 py-4 md:static
+        md:border-0 md:bg-transparent md:px-0"
+      // Under the status bar and notch when installed on a phone, so the
+      // header's background fills that band and the title sits below it.
+      // While the offline strip shows, the strip takes the notch and the
+      // header sits just under it (src/components/offline.tsx sets these).
+      style={{
+        top: "var(--offline-strip, 0px)",
+        paddingTop: "calc(1rem + var(--header-safe-top, env(safe-area-inset-top)))",
+      }}
     >
       <div className="min-w-0">
         <h1 className="font-display text-2xl text-bar-200 md:text-3xl">{title}</h1>
