@@ -657,6 +657,9 @@ It only applies in `local` mode. Under a proxy, accounts appear when your
 proxy sends someone through, and with authentication off there is only one
 account.
 
+Wrong passwords are limited to 10 per account every 5 minutes. Passkeys are
+not affected.
+
 ### Switching mode
 
 The mode lives on the **Settings** page as a dropdown. Changing it spells out
@@ -863,6 +866,7 @@ SEED_EMAIL=you@example.com npm run seed
 
 ```
 docker/                        Dockerfile, entrypoint, the image's Prisma config
+docker/prisma-cli/             The image's Prisma CLI version and lockfile
 .config/prisma.ts              Prisma config for development
 prisma/schema.prisma           Data model and migrations
 src/lib/ingredients.ts         Name normalization, families, substitutions

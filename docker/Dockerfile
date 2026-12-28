@@ -52,10 +52,11 @@ RUN BETTER_AUTH_SECRET="build-time-placeholder-not-used-at-runtime" \
 # standalone bundle's node_modules.
 # ---------------------------------------------------------------------------
 FROM node:${NODE_VERSION} AS prisma-cli
-ARG PRISMA_VERSION=7.10.1
 WORKDIR /opt/prisma
-RUN npm init -y >/dev/null \
-    && npm install --omit=dev --no-audit --no-fund "prisma@${PRISMA_VERSION}"
+# Its own lockfile, so every build ships the same, checked dependencies. After
+# changing the version: npm install --package-lock-only --prefix docker/prisma-cli
+COPY docker/prisma-cli/package.json docker/prisma-cli/package-lock.json ./
+RUN npm ci --omit=dev --no-audit --no-fund
 
 # ---------------------------------------------------------------------------
 # runner — the shipped image
@@ -82,6 +83,10 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /data/uploads \
     && chown -R node:node /data
+
+# npm comes with the base image and nothing here runs it. Without it there is
+# less to keep patched, and less for an intruder to use.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 # Next's standalone bundle: server plus only the modules it actually uses.
 COPY --from=builder --chown=node:node /app/.next/standalone ./

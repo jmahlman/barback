@@ -4,11 +4,12 @@ import { prismaAdapter } from "@better-auth/prisma-adapter";
 import { nextCookies } from "better-auth/next-js";
 import { admin } from "better-auth/plugins";
 import { passkey } from "@better-auth/passkey";
-import { APIError } from "better-auth/api";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { isAdminCreatingUser } from "@/lib/admin-context";
 import { getAuthMode } from "@/lib/auth-mode";
 import { db } from "@/lib/db";
 import { normalizeUsername } from "@/lib/identity";
+import { clearSignInAttempts, takeSignInAttempt } from "@/lib/sign-in-throttle";
 
 /**
  * Barback's own email-and-password authentication.
@@ -83,15 +84,42 @@ export const auth = betterAuth({
     // on the next request.
     cookieCache: { enabled: false },
   },
+  // Hooks rather than a check in the sign-in action, because these run for
+  // the action and for a request straight to /api/auth alike.
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== "/sign-in/email") return;
+      const email: unknown = ctx.body?.email;
+      if (typeof email === "string" && !takeSignInAttempt(email)) {
+        throw new APIError("TOO_MANY_REQUESTS", {
+          code: "TOO_MANY_ATTEMPTS",
+          message: "Too many attempts. Wait a few minutes and try again.",
+        });
+      }
+    }),
+    after: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== "/sign-in/email" || !ctx.context.newSession) return;
+      clearSignInAttempts(ctx.context.newSession.user.email);
+    }),
+  },
   databaseHooks: {
     user: {
       create: {
         before: async (candidate) => {
-          // Only guards Barback's own sign-up. Accounts provisioned from
-          // proxy headers are governed by the proxy, and the owner adding
-          // someone from the admin panel is exempt.
+          // First-run setup and the owner adding someone are exempt.
           if (isAdminCreatingUser()) return;
-          if ((await getAuthMode()) !== "local") return;
+
+          // Outside local mode nobody signs themselves up. The endpoint is
+          // still reachable there for break-glass sign-in, and the proxy
+          // matches people to accounts by username, so an account made here
+          // with a password would later become that person's, with whoever
+          // made it still holding the password. Accounts provisioned from
+          // proxy headers are written directly and never reach this hook.
+          if ((await getAuthMode()) !== "local") {
+            throw new APIError("FORBIDDEN", {
+              message: "Accounts cannot be created here on this instance.",
+            });
+          }
           if (await signupsAllowed()) return;
 
           const existing = await db.user.findUnique({

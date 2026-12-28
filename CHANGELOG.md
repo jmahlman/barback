@@ -9,9 +9,20 @@ notes, breaking changes, and decisions worth explaining.
 
 [releases]: https://github.com/jmahlman/barback/releases
 
-## Unreleased
+## 2026.1228.0-rc.1
 
-Nothing yet.
+- Security: in proxy and none mode, nobody can create their own account by
+  going around the proxy. Before, that could be used to take over an admin
+  account.
+- Security: password guessing is now limited to 10 tries per account every
+  5 minutes. Passkeys are not affected.
+- Security: updated the packages used to upgrade the database.
+- Routine updates to the sign-in, photo and barcode packages.
+- Other websites can no longer show Barback inside a frame.
+
+Upgrading: if you use proxy mode, open People and delete any account with a
+name or email address you don't recognize. Then set a new password for each
+administrator and sign them out of all devices.
 
 ## 2026.1201.0
 

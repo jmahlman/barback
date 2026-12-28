@@ -1,6 +1,6 @@
 {
   "name": "barback",
-  "version": "2026.1201.0",
+  "version": "2026.1228.0-rc.1",
   "private": true,
   "description": "Self-hosted home bartender companion: inventory, recipe book, and what-can-I-make discovery.",
   "license": "AGPL-3.0-or-later",
@@ -32,31 +32,36 @@
     "version:next": "tsx scripts/next-version.ts"
   },
   "dependencies": {
-    "@better-auth/passkey": "1.7.18",
-    "@better-auth/prisma-adapter": "1.7.18",
+    "@better-auth/passkey": "1.7.32",
+    "@better-auth/prisma-adapter": "1.7.32",
     "@prisma/adapter-better-sqlite3": "7.10.1",
     "@prisma/client": "7.10.1",
-    "barcode-detector": "3.2.3",
-    "better-auth": "1.7.18",
-    "next": "16.4.5",
+    "barcode-detector": "3.2.6",
+    "better-auth": "1.7.32",
+    "next": "16.4.6",
     "prisma": "7.10.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
     "server-only": "^0.0.1",
-    "sharp": "0.35.5",
+    "sharp": "0.35.6",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.6",
+    "@biomejs/biome": "2.6.12",
     "@tailwindcss/postcss": "4.3.5",
-    "@types/node": "26.6.6",
-    "@types/react": "19.3.0",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "tailwindcss": "4.3.5",
-    "tsx": "4.23.15",
+    "tsx": "4.23.16",
     "typescript": "6.0.3"
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.1",
+    "effect": "^3.22.6",
+    "mysql2": "^3.27.0"
   },
   "allowScripts": {
     "prisma@7.10.1": true,

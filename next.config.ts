@@ -31,6 +31,31 @@ const nextConfig: NextConfig = {
   // it is absent from a production build and from the Docker image — so
   // living with it costs nothing that matters.
 
+  poweredByHeader: false,
+
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          // Only Barback may frame Barback, so another site cannot lay it
+          // under something else and borrow your clicks. This matters most in
+          // proxy and none mode, where there is no cookie to hold back.
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          // Uploads are served with the type they claimed; never guess another.
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          // The camera is for the barcode scanner.
+          {
+            key: "Permissions-Policy",
+            value: "camera=(self), microphone=(), geolocation=()",
+          },
+        ],
+      },
+    ];
+  },
+
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "www.thecocktaildb.com" },

@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { looksLikeEmail, normalizeUsername } from "@/lib/identity";
+import { looksLikeEmail, normalizeUsername, placeholderEmail } from "@/lib/identity";
 import type { ActionResult } from "@/actions/inventory";
 
 /**
@@ -37,9 +37,10 @@ export async function signInWithIdentifier(
       where: { username },
       select: { email: true },
     });
-    // Deliberately the same message as a wrong password.
-    if (!found) return generic;
-    email = found.email;
+    // An unknown username still goes through sign-in, against an address no
+    // account can have, so it takes as long and is limited the same way as a
+    // real one. Returning early would show which usernames exist.
+    email = found?.email ?? placeholderEmail(username, "unknown.invalid");
   }
 
   try {
@@ -53,6 +54,9 @@ export async function signInWithIdentifier(
         ? (error as { body?: { code?: string; message?: string } }).body
         : null;
 
+    if (code?.code === "TOO_MANY_ATTEMPTS") {
+      return { ok: false, error: code.message };
+    }
     // Suspension is worth saying out loud; everything else stays generic.
     if (code?.code === "BANNED_USER") {
       return { ok: false, error: code.message ?? "That account is suspended." };
