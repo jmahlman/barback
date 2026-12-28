@@ -9,7 +9,7 @@ notes, breaking changes, and decisions worth explaining.
 
 [releases]: https://github.com/jmahlman/barback/releases
 
-## Unreleased
+## 2026.1228.0-rc.1
 
 - Security: in proxy and none mode, nobody can create their own account by
   going around the proxy. Before, that could be used to take over an admin
