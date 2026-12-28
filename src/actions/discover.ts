@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/session";
+import { isOwner } from "@/lib/owner";
 import { scanForCocktails, searchUpstreamByName } from "@/lib/discover";
 import { clearCache } from "@/lib/providers/cache";
 import { getProvider, isProviderId, providerChain } from "@/lib/providers/registry";
@@ -113,7 +114,10 @@ export async function clearCocktailCache(providerId?: string): Promise<ActionRes
 
 /** Check a provider answers with the configured key. Explicit, from Settings. */
 export async function testProvider(providerId: string): Promise<ActionResult> {
-  await requireUser();
+  const user = await requireUser();
+  if (!(await isOwner(user.id))) {
+    return { ok: false, error: "Only the instance owner can run this." };
+  }
   if (!isProviderId(providerId)) return { ok: false, error: "Unknown provider." };
 
   const provider = getProvider(providerId);

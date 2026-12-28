@@ -1,0 +1,17 @@
+{
+  "name": "barback-prisma-cli",
+  "private": true,
+  "description": "The Prisma CLI the image uses to apply migrations. Keep the version, and the overrides, the same as the ones in the root package.json.",
+  "dependencies": {
+    "prisma": "7.10.1"
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.1",
+    "effect": "^3.22.6",
+    "mysql2": "^3.27.0"
+  },
+  "allowScripts": {
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true
+  }
+}
